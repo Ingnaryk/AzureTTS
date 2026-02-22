@@ -1,0 +1,73 @@
+apiVersion: v1
+kind: Plugin
+metadata:
+  author: Ingnaryk
+  name: AzureTTS
+  repository: ''
+  version: 0.1.0
+  description:
+    en_US: Azure TTS http API adaptor for LangBot.
+    zh_Hans: 适用于LangBot的Azure TTS插件。
+  label:
+    en_US: AzureTTS
+    zh_Hans: AzureTTS
+  icon: assets/icon.svg
+spec:
+  config:
+  - name: api_key
+    type: string
+    label:
+      en_US: API Key
+      zh_Hans: API 密钥
+    description:
+      en_US: Azure TTS API Key.
+      zh_Hans: Azure TTS 服务所需的 API 密钥。
+    default: ''
+    require: true
+  - name: region
+    type: string
+    label:
+      en_US: Endpoint Region
+      zh_Hans: Azure服务器区域
+    description:
+      en_US: Azure TTS Endpoint Region, e.g., "eastus". This field may be required
+        when calling the API.
+      zh_Hans: Azure TTS 服务器区域，例如 "eastus"。调用此 API 时，可能需要使用此字段。
+    default: eastus
+    require: false
+  - name: characters
+    type: file
+    accept: "application/json"
+    label:
+      en_US: Speaker List
+      zh_Hans: 说话人列表
+    description:
+      en_US: |
+        Azure TTS Speaker List. The sample format is as follows:
+        {
+          'default': { // Speaker alias, used as the default speaker if no speaker is specified when calling
+              'speaker': 'en-US-GuyNeural', // The actual name of the speaker
+              'rate': 1.00 // The relative speaking rate of the speaker, ranging from 0.00 to 3.00, default is 1.00
+              'pitch': 1.00, // The relative pitch of the speaker, ranging from 0.50 to 1.50, default is 1.00
+            }
+        }
+        Speaker information can be found in the official Azure documentation: https://learn.microsoft.com/en-us/azure/ai-services/speech-service/language-support?tabs=tts
+      zh_Hans: |
+        Azure TTS 说话人列表。样例格式如下：
+        {
+          'default': { // 说话人代称，调用时如果没有指定说话人，则使用此默认说话人
+              'speaker': 'en-US-GuyNeural', // 说话人实际名称
+              'rate': 1.00 // 说话人语速相对值，范围为 0.00 ~ 3.00，默认为 1.00
+              'pitch': 1.00, // 说话人音高相对值，范围为 0.50 ~ 1.50，默认为 1.00
+            }
+        }
+        说话人信息可以在 Azure 官方文档中查询：https://learn.microsoft.com/en-us/azure/ai-services/speech-service/language-support?tabs=tts
+    require: false
+  components:
+    EventListener:
+      fromDirs:
+      - path: components/event_listener/
+execution:
+  python:
+    path: main.py
+    attr: AzureTTS
