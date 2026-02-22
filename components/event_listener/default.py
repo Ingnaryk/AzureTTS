@@ -12,6 +12,7 @@ import urllib.response
 
 from langbot_plugin.api.definition.components.common.event_listener import EventListener
 from langbot_plugin.api.entities import events, context
+from langbot_plugin.api.entities.builtin.platform import message as platform_message
 
 logger = logging.getLogger(__name__)
 
@@ -43,14 +44,14 @@ class DefaultEventListener(EventListener):
             if not match:
                 return
             character, text = match.groupdict().values() # text is guaranteed to be not None by regex
-            result = await self.synthesis(text, character=character or 'default')
+            voice_b64 = await self.synthesis(text, character=character or 'default')
 
             await event_context.reply(
-                events.platform_message.MessageChain([result])
+                platform_message.MessageChain([platform_message.Voice(base64=voice_b64)]),
             )
             event_context.prevent_default()
     
-    async def synthesis(self, text: str, *, character: str) -> events.platform_message.MessageComponent:
+    async def synthesis(self, text: str, *, character: str) -> str:
         config = self.plugin.get_config()
         api_key: str = config.get('api_key')
         region: str = config.get('region')
@@ -102,4 +103,4 @@ class DefaultEventListener(EventListener):
         # generate temporary file
         with open('temp.wav', 'wb') as f:
             f.write(voice_data)
-        return events.platform_message.Voice(base64=base64.b64encode(voice_data).decode())
+        return base64.b64encode(voice_data).decode('utf-8')
